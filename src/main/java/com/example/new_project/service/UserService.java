@@ -22,9 +22,15 @@ public class UserService {
     // Handles simple user creation using DTO
     public User saveUser(UserRequestDTO dto) {
         User user = new User();
+        try{
         user.setName(dto.getName());
         user.setEmail(dto.getEmail());
         user.setRole(dto.getRole());
+        user.setFileData(dto.getFileData().getBytes());
+        }catch (Exception e){
+
+        }
+
         return userRepository.save(user);
     }
 
