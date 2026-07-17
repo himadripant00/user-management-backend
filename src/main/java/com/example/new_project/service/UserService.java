@@ -44,7 +44,25 @@ public class UserService {
                     return userRepository.save(existingUser);
                 }).orElseThrow(() -> new RuntimeException("User not found with id: " + user.getId()));
     }
+    //Handles updating user details and file
+    public User updateUserWithFile(Long id, String name, String email, String role, MultipartFile file) throws IOException{
+        return  userRepository.findById(id)
+                .map(existingUser ->{
+                    existingUser.setName(name);
+                    existingUser.setEmail(email);
+                    existingUser.setRole(role);
 
+                    if (file != null && !file.isEmpty()){
+                        try {
+                            existingUser.setFileData(file.getBytes());
+                            existingUser.setFileName(file.getOriginalFilename());
+                        } catch (IOException e) {
+                            throw new RuntimeException("Failed to process file", e);
+                        }
+                    }
+                    return userRepository.save(existingUser);
+                }).orElseThrow(() -> new RuntimeException("User not found with id:" +id));
+    }
     // Handles file uploads
     public void saveUserWithFile(String name, String email, String role, MultipartFile file) throws IOException {
         User user = new User();

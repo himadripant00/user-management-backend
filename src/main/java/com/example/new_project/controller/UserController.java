@@ -10,6 +10,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,11 +45,15 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable Long id, @RequestBody User user) {
-        user.setId(id);
-        return userService.updateUser(user);
+    public User updateUser(@PathVariable Long id, @ModelAttribute UserRequestDTO userDTO,
+                           @RequestParam(value = "fileData", required = false) MultipartFile file) throws IOException {
+        return userService.updateUserWithFile(
+                id,
+                userDTO.getName(),
+                userDTO.getEmail(),
+                userDTO.getRole(),
+                file);
     }
-
     @PostMapping("/upload")
     public ResponseEntity<String> uploadUserWithFile(
             @RequestParam("file") MultipartFile file,
